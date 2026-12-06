@@ -24,6 +24,10 @@ def self_check() -> None:
         raise SystemExit("entry must be a single line")
     if "  " in text:
         raise SystemExit("entry contains consecutive spaces")
+    if any(ord(ch) < 0x20 for ch in text):
+        raise SystemExit("entry contains control characters")
+    if any(ch in text for ch in ("\u00a0", "\u200b", "\u200c", "\u200d", "\ufeff")):
+        raise SystemExit("entry contains invisible characters")
     text.encode("utf-8")  # raises if not valid UTF-8-encodable
 
 
@@ -35,6 +39,9 @@ def main() -> int:
         os.makedirs(out_dir, exist_ok=True)
     with open(out_path, "w", encoding="utf-8", newline="\n") as fh:
         fh.write(ENTRY + "\n")
+    with open(out_path, "r", encoding="utf-8", newline="\n") as fh:
+        if fh.read() != ENTRY + "\n":
+            raise SystemExit("written entry does not match ENTRY")
     return 0
 
 
